@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Değerlendirmeniz</title>
+<style>
+  :root{
+    --bg: #142621;
+    --bg-card: #1c332c;
+    --text: #f3efe4;
+    --text-dim: #b9c4bd;
+    --gold: #cdaa4d;
+    --gold-dim: #8f7936;
+    --sage: #5f746c;
+    --sage-dim: #445851;
+    --radius: 18px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; height:100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body{
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh; padding:24px;
+  }
+  .card{
+    width:100%; max-width:420px;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 40px 28px 32px;
+    text-align:center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    position:relative;
+    overflow:hidden;
+  }
+  .tap-icon{
+    width:64px; height:64px; margin: 0 auto 18px;
+    position:relative;
+  }
+  .tap-icon svg{ width:100%; height:100%; }
+  .ring{
+    fill:none; stroke: var(--gold); stroke-width:2; opacity:0;
+    transform-origin:center;
+    animation: ripple 2.6s ease-out infinite;
+  }
+  .ring.r2{ animation-delay:0.5s; }
+  .ring.r3{ animation-delay:1s; }
+  @keyframes ripple{
+    0%{ opacity:0.85; transform:scale(0.4); }
+    70%{ opacity:0; transform:scale(1.15); }
+    100%{ opacity:0; transform:scale(1.15); }
+  }
+  @media (prefers-reduced-motion: reduce){ .ring{ animation:none; opacity:0.5; } }
+
+  .eyebrow{
+    font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    color: var(--text-dim); margin-bottom:10px; font-weight:600;
+  }
+  h1{
+    font-family: ui-serif, Georgia, "Times New Roman", serif;
+    font-weight:500; font-size:26px; line-height:1.3;
+    margin:0 0 6px;
+  }
+  p.sub{
+    color: var(--text-dim); font-size:14.5px; margin:0 0 28px;
+    line-height:1.5;
+  }
+  .choices{ display:flex; flex-direction:column; gap:12px; }
+  button.choice{
+    appearance:none; border:none; cursor:pointer;
+    width:100%; padding:16px 18px;
+    border-radius: 12px;
+    font-size:16px; font-weight:600;
+    font-family:inherit;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  button.choice:active{ transform: scale(0.98); }
+  .btn-yes{ background: var(--gold); color:#1c1503; }
+  .btn-yes:hover{ filter:brightness(1.08); }
+  .btn-no{ background: transparent; color: var(--text); border:1.5px solid var(--sage); }
+  .btn-no:hover{ background: rgba(255,255,255,0.04); }
+
+  .state{ display:none; }
+  .state.active{ display:block; }
+
+  .redirecting{ color: var(--text-dim); font-size:13.5px; margin-top:22px; }
+  .spinner{
+    width:20px; height:20px; margin: 4px auto 0;
+    border-radius:50%;
+    border: 2.5px solid rgba(243,239,228,0.18);
+    border-top-color: var(--gold);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .footer-note{
+    margin-top:26px; font-size:11px; color: rgba(185,196,189,0.55);
+  }
+  .business-name{
+    font-size:13px; color: var(--gold-dim); letter-spacing:0.04em;
+    margin-bottom:4px; text-transform:uppercase; font-weight:600;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- SORU EKRANI -->
+  <div id="ask" class="state active">
+    <div class="tap-icon">
+      <svg viewBox="0 0 64 64">
+        <circle class="ring r1" cx="32" cy="32" r="14"/>
+        <circle class="ring r2" cx="32" cy="32" r="14"/>
+        <circle class="ring r3" cx="32" cy="32" r="14"/>
+        <circle cx="32" cy="32" r="6" fill="#cdaa4d"/>
+      </svg>
+    </div>
+    <div id="bizName" class="business-name" style="display:none;"></div>
+    <div class="eyebrow">Ziyaretiniz için teşekkürler</div>
+    <h1>Hizmetimizden memnun kaldınız mı?</h1>
+    <p class="sub">Görüşünüz bize yardımcı olur, bir saniyenizi alır.</p>
+    <div class="choices">
+      <button class="choice btn-yes" id="btnYes">Evet, memnun kaldım</button>
+      <button class="choice btn-no" id="btnNo">Hayır, iyileştirilmeli</button>
+    </div>
+  </div>
+
+  <!-- YÖNLENDİRME: GOOGLE -->
+  <div id="toGoogle" class="state">
+    <div class="eyebrow">Ne mutlu bize</div>
+    <h1>Sizi Google değerlendirme sayfasına yönlendiriyoruz</h1>
+    <p class="sub">Birkaç kelime yazmanız bile bizim için çok kıymetli.</p>
+    <div class="spinner"></div>
+    <div class="redirecting">Yönlendirilmezseniz <a id="googleLink" href="#" style="color:var(--gold)">buraya dokunun</a>.</div>
+  </div>
+
+  <!-- YÖNLENDİRME: GERİ BİLDİRİM -->
+  <div id="toFeedback" class="state">
+    <div class="eyebrow">Geri bildiriminiz önemli</div>
+    <h1>Sizi geri bildirim formuna yönlendiriyoruz</h1>
+    <p class="sub">Yaşadığınız sorunu bize doğrudan anlatabilirsiniz.</p>
+    <div class="spinner"></div>
+    <div class="redirecting">Yönlendirilmezseniz <a id="feedbackLink" href="#" style="color:var(--gold)">buraya dokunun</a>.</div>
+  </div>
+
+  <div class="footer-note">Değerlendirmeniz işletme sahibiyle paylaşılır.</div>
+</div>
+
+<script>
+  // ============================================================
+  // AYARLAR
+  // ============================================================
+  // Her işletme için Google değerlendirme linki ve geri bildirim
+  // linkini burada, "id" alanına göre tanımlayın. NFC etikete
+  // sadece kısa bir bağlantı yazılır, örn:
+  //   https://siteniz.com/degerlendirme.html?id=kahve-01
+  // Etiketin hafızası (NTAG213 ~144 byte) uzun linkleri
+  // TAŞIMAZ, bu yüzden uzun Google/form linklerini sayfanın
+  // içine (ya da bir sunucu tarafındaki tabloya) koyup,
+  // etikete yalnızca kısa "id" içeren URL'yi yazmalısınız.
+  const BUSINESSES = {
+    "ornek-isletme": {
+      name: "Örnek İşletme",
+      google: "https://g.page/r/DEGISTIRIN/review",
+      feedback: "https://forms.gle/DEGISTIRIN"
+    }
+    // "ikinci-isletme": { name:"...", google:"...", feedback:"..." },
+  };
+
+  // Test / hızlı kullanım için: URL'de doğrudan ?g=...&f=...&n=...
+  // verilirse, bunlar BUSINESSES tablosundaki id'ye göre önceliklidir.
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id');
+  const preset = id ? BUSINESSES[id] : null;
+
+  const config = {
+    name: params.get('n') || (preset && preset.name) || "",
+    google: params.get('g') || (preset && preset.google) || "https://g.page/r/DEGISTIRIN/review",
+    feedback: params.get('f') || (preset && preset.feedback) || "https://forms.gle/DEGISTIRIN"
+  };
+
+  if(config.name){
+    const bn = document.getElementById('bizName');
+    bn.textContent = config.name;
+    bn.style.display = 'block';
+  }
+
+  function showState(id){
+    document.querySelectorAll('.state').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  document.getElementById('btnYes').addEventListener('click', () => {
+    showState('toGoogle');
+    document.getElementById('googleLink').href = config.google;
+    setTimeout(() => { window.location.href = config.google; }, 900);
+  });
+
+  document.getElementById('btnNo').addEventListener('click', () => {
+    showState('toFeedback');
+    document.getElementById('feedbackLink').href = config.feedback;
+    setTimeout(() => { window.location.href = config.feedback; }, 900);
+  });
+</script>
+
+</body>
+</html>
